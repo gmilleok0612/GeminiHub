@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>GeminiHubControlCN</AssemblyName>
+    <RootNamespace>ASCOM.GeminiHubAdv3</RootNamespace>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Version>1.5.1</Version>
+    <AssemblyVersion>1.5.1.0</AssemblyVersion>
+    <FileVersion>1.5.1.0</FileVersion>
+    <Product>Gemini Hub Control</Product>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <DebugType>none</DebugType>
+    <ApplicationIcon>../GeminiHub.App/app.ico</ApplicationIcon>
+    <DefineConstants>$(DefineConstants);ZH</DefineConstants>
+    <ApplicationManifest>../GeminiHub.App/app.manifest</ApplicationManifest>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../GeminiHub.App/Program.cs" LinkBase="App" />
+    <!-- Chinese (Simplified) edition of the app: identical sources built with the ZH symbol. -->
+    <!-- Same dashboard, settings dialog and hub host as the ASCOM driver: one source of truth, no ASCOM dependency. -->
+    <Compile Include="../GeminiHub.Driver/Dashboard.cs" LinkBase="Shared" />
+    <Compile Include="../GeminiHub.Driver/DriverHost.cs" LinkBase="Shared" />
+    <Compile Include="../GeminiHub.Driver/SetupForm.cs" LinkBase="Shared" />
+    <Compile Include="../GeminiHub.Driver/RenameDialog.cs" LinkBase="Shared" />
+    <Compile Include="../GeminiHub.Driver/TrayIcon.cs" LinkBase="Shared" />
+    <Compile Include="../GeminiHub.Driver/StatusWindow.cs" LinkBase="Shared" />
+    <Compile Include="../GeminiHub.Driver/SwitchTable.cs" LinkBase="Shared" />
+    <Compile Include="../GeminiHub.Driver/Edition.cs" LinkBase="Shared" />
+    <Compile Include="../GeminiHub.Core/*.cs" Exclude="../GeminiHub.Core/SimulatedHub.cs" LinkBase="Core" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../GeminiHub.App/app.ico" LogicalName="GeminiHub.ico" />
+  </ItemGroup>
+</Project>

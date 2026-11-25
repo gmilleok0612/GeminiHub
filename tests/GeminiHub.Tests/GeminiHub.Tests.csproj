@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <ProjectReference Include="../../src/GeminiHub.Core/GeminiHub.Core.csproj" />
+    <ProjectReference Include="../../src/GeminiHub.Server/GeminiHub.Server.csproj" />
+      <!-- builds the net48 COM driver first; the test loads its DLL by path -->
+    <ProjectReference Include="../../src/GeminiHub.Driver/GeminiHub.Driver.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../src/GeminiHub.Driver.CN/GeminiHub.Driver.CN.csproj" ReferenceOutputAssembly="false" />
+    <PackageReference Include="ASCOM.DeviceInterfaces" Version="7.1.2" />
+  </ItemGroup>
+</Project>

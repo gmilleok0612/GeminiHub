@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <AssemblyName>GeminiHubServer</AssemblyName>
+    <RootNamespace>GeminiHub.Server</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ASCOM.Common.Components" Version="4.1.0" />
+    <PackageReference Include="ASCOM.Exception.Library" Version="7.1.2" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="8.0.1" />
+    <ProjectReference Include="../GeminiHub.Core/GeminiHub.Core.csproj" />
+  </ItemGroup>
+</Project>
