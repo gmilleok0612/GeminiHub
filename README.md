@@ -3,6 +3,14 @@
 An unofficial replacement ASCOM driver and standalone control app for the **Gemini AstroPower & Data Hubs Advanced 3**.
 Not affiliated with or endorsed by the hub's manufacturer.
 
+## Download
+Get the installers from the [Releases page](../../releases/latest):
+- `GeminiHubAdv3_Setup_ASCOM_2.8.1.exe` - ASCOM driver for NINA and other ASCOM programs (needs ASCOM Platform 6.6+)
+- `GeminiHubControl_Setup_App_1.5.1.exe` - standalone Hub Control app (no ASCOM needed)
+- Files with `CN` in the name are the Chinese-language versions.
+
+Windows may warn "Windows protected your PC" because the installers are unsigned: click More info, then Run anyway.
+
 - **ASCOM driver** (Switch + ObservingConditions): USB A-F, DC1-DC5, both dew heaters (Auto / Manual, 0-100 %), voltage, current, power, lens temperature, dew margin, and the hub's AHT20 air temperature / humidity / dew point. For NINA and other ASCOM programs.
 - **Hub Control app**: the same status window and settings as a standalone Windows program.
 - Chinese-language builds (`*.CN` projects) are included.
