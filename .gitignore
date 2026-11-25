@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.log
+*.exe
+*.dll
+*.hex
+settings.ini
+dist/
