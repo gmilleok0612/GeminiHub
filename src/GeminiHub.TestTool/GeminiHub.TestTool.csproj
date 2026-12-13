@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>GeminiHubTestLogger</AssemblyName>
+    <RootNamespace>GeminiHub.TestTool</RootNamespace>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Version>0.3.1</Version>
+    <AssemblyVersion>0.3.1.0</AssemblyVersion>
+    <FileVersion>0.3.1.0</FileVersion>
+    <Product>Gemini Hub Test Logger</Product>
+    <DebugType>none</DebugType>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="MainForm.cs" />
+    <Compile Include="TrendPanel.cs" />
+    <Compile Include="StepTestEngine.cs" />
+    <Compile Include="TestSession.cs" />
+    <Compile Include="TestLog.cs" />
+    <Compile Include="../GeminiHub.Core/Compat.cs" LinkBase="Core" />
+    <Compile Include="../GeminiHub.Core/HubLog.cs" LinkBase="Core" />
+    <Compile Include="../GeminiHub.Core/HubProtocol.cs" LinkBase="Core" />
+    <Compile Include="../GeminiHub.Core/HubConnection.cs" LinkBase="Core" />
+    <Compile Include="../GeminiHub.Core/Transport.cs" LinkBase="Core" />
+    <Compile Include="../GeminiHub.Core/PortFinder.cs" LinkBase="Core" />
+    <Compile Include="../GeminiHub.Core/Loc.cs" LinkBase="Core" />
+  </ItemGroup>
+</Project>

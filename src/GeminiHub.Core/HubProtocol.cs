@@ -13,12 +13,12 @@ public sealed record HubStatus
     public bool[] Dc { get; init; } = new bool[4];
     public bool AhtPresent { get; init; }
     public bool DsPresent { get; init; }
-    /// <summary>Dew heater 1/2 value while in Auto or Switch mode.</summary>
-    public double[] DewAutoValue { get; init; } = new double[2];
-    /// <summary>Hub-reported mode flag per heater (0 = Auto per the stock driver's handling).</summary>
+    /// <summary>Heater 1/2 ENABLED flag (1 = on, 0 = off) in every mode. (Previously misnamed DewAutoValue.)</summary>
+    public double[] DewEnabled { get; init; } = new double[2];
+    /// <summary>Hub-reported mode per heater: 0 = Auto, 1 = Manual, 2 = ON/OFF.</summary>
     public int[] DewModeFlag { get; init; } = new int[2];
-    /// <summary>Manual-mode percent per heater.</summary>
-    public double[] DewManualPercent { get; init; } = new double[2];
+    /// <summary>ACTUAL heater PWM output percent (0-100) in every mode, including Auto. (Previously misnamed DewManualPercent.)</summary>
+    public double[] DewOutputPct { get; init; } = new double[2];
     public double LensTempC { get; init; } = double.NaN;
     public double AmbientTempC { get; init; } = double.NaN;
     public double HumidityPct { get; init; } = double.NaN;
@@ -43,6 +43,12 @@ public static class HubProtocol
     public const string CmdIdentify = ">H#";
     public const string CmdVersion = ">V#";
     public const string CmdStatus = ">G#";
+    /// <summary>v310+ firmware: keepalive for the host dead-man timer (no reply).</summary>
+    public const string CmdKeepAlive = ">K#";
+    /// <summary>First firmware with the safeguards (dead-man timer, power cap, lens ceiling).</summary>
+    public const int SafeguardFirmware = 310;
+    /// <summary>v310+ firmware: arm (30..3600 s) or disarm (0) the host dead-man timer.</summary>
+    public static string ArmDeadMan(int seconds) => $">T{Num.Clamp(seconds, 0, 3600)}#";
 
     // Characters the vendor driver splits the status payload on.
     private static readonly char[] Delims = { 'D', 'U', 'A', 'T', 'M', 'B', 'C', 'S', 'H', 'V', 'P' };
@@ -129,9 +135,9 @@ public static class HubProtocol
             Usb = Enumerable.Range(0, 6).Select(i => B(p[1][i])).ToArray(),
             AhtPresent = aht,
             DsPresent = ds,
-            DewAutoValue = new[] { D(p[4]), D(p[6]) },
+            DewEnabled = new[] { D(p[4]), D(p[6]) },
             DewModeFlag = new[] { I(p[5]), I(p[7]) },
-            DewManualPercent = new[] { D(p[8]), D(p[9]) },
+            DewOutputPct = new[] { D(p[8]), D(p[9]) },
             LensTempC = ds ? D(p[10]) : double.NaN,
             AmbientTempC = aht ? D(p[11]) : double.NaN,
             HumidityPct = aht ? D(p[12]) : double.NaN,

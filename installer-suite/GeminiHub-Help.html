@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Gemini Hub Control - Help</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#222;line-height:1.5}
+h1{margin-bottom:0}h2{margin-top:34px;border-bottom:2px solid #ccd;padding-bottom:4px}h3{margin-bottom:4px}
+code,kbd{background:#eef;padding:1px 5px;border-radius:3px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px;text-align:left;vertical-align:top}
+.tip{background:#f4f8ee;border-left:4px solid #7a5;padding:6px 12px;margin:10px 0}.warn{background:#fff4e5;border-left:4px solid #e90;padding:6px 12px;margin:10px 0}
+nav a{margin-right:12px}
+</style></head><body>
+<h1>Gemini Hub Control</h1>
+<p>Help for the dashboard and ASCOM driver for the Gemini AstroPower &amp; Data Hubs Advanced 3.</p>
+<nav><a href="#start">Getting started</a><a href="#header">Top buttons</a><a href="#gauges">Gauges</a><a href="#outputs">Outputs</a><a href="#heaters">Dew heaters</a><a href="#env">Environment &amp; graph</a><a href="#settings">Settings</a><a href="#dewsmart">DewSmart</a><a href="#sim">Simulator</a><a href="#nina">NINA &amp; tray</a><a href="#logs">Logs</a><a href="#trouble">Troubleshooting</a></nav>
+
+<h2 id="start">Getting started</h2>
+<ol>
+<li>Start <b>Gemini Hub Control</b> from the desktop icon. The first time, Settings opens: choose the hub's COM port (or press <b>Find hub</b>).</li>
+<li>In NINA, pick <b>Gemini Power &amp; Data Hubs Advanced 3 (Switch)</b> and <b>(Conditions)</b> in the ASCOM chooser.</li>
+</ol>
+<p>The dashboard and the ASCOM driver are one program. Only one program holds the COM port, so the dashboard and NINA work together. No hub yet? Choose the COM port <b>Simulator</b> (see <a href="#sim">Simulator</a>).</p>
+
+<h2 id="header">The buttons at the top</h2>
+<table>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td><b>?</b></td><td>Opens this help file.</td></tr>
+<tr><td><b>Moon</b></td><td>Red display mode: everything is drawn in dim red to protect your night vision. Outlined in red while on. Remembered.</td></tr>
+<tr><td><b>Pin</b></td><td>Keeps the window on top of other windows. Click again to turn it off.</td></tr>
+<tr><td><b>&deg;C / &deg;F</b></td><td>Switches all temperatures between Celsius and Fahrenheit (also in Settings).</td></tr>
+<tr><td><b>Menu (three bars)</b></td><td>Settings, COM port choice, Connect / Disconnect, Help, Open log folder, Exit. (Dashboard app only.)</td></tr>
+</table>
+<p>Under the title, the <b>status line</b> shows the connection and any notice (amber), for example DEW RISK BOOST or NO SENSOR. Hover over it to read the full text. Hover over any button or gauge for a short explanation.</p>
+
+<h2 id="gauges">Gauges</h2>
+<ul>
+<li><b>Input voltage</b> - the supply voltage at the hub.</li>
+<li><b>12 V load</b> - current drawn by everything on the 12 V outputs.</li>
+<li><b>Dew margin</b> - how far the lens is above the dew point. <b>SAFE</b> is comfortably above, <b>CAUTION</b> is getting close, <b>DEW RISK</b> (flashing) means the lens is closer to the dew point than your Warn margin.</li>
+<li><b>Lens temperature</b> - from the lens probe.</li>
+</ul>
+
+<h2 id="outputs">Outputs (USB and DC)</h2>
+<ul>
+<li>The hub has USB outputs <b>A-F</b> and DC outputs <b>DC1-DC5</b>. <b>Double-click</b> an output to switch it on or off.</li>
+<li>DC outputs ask for confirmation first, because switching a camera or mount off by mistake can be costly.</li>
+<li><b>DC1</b> is always on and cannot be switched off.</li>
+<li><b>Right-click</b> an output to <b>Rename</b> it, reset the name to default, or <b>Lock</b> it (a locked output ignores accidental clicks). Names also appear in NINA. They can also be edited in Settings &rarr; Switch names.</li>
+</ul>
+
+<h2 id="heaters">Dew heaters</h2>
+<p>There are two dew heater outputs (DEW6 and DEW7). Each has a mode badge:</p>
+<table>
+<tr><td><b>AUTO</b></td><td>The heater controls itself. Who is in charge depends on the AUTO tab in Settings: the hub's own firmware ladder, or DewSmart (see <a href="#dewsmart">DewSmart</a>).</td></tr>
+<tr><td><b>MANUAL</b></td><td>You set the power: drag the power bar, or set it in NINA.</td></tr>
+<tr><td><b>SWITCH</b></td><td>Plain on/off, like any other output.</td></tr>
+</table>
+<ul>
+<li><b>Double-click</b> the badge to cycle Manual &rarr; Switch &rarr; Auto &rarr; ... <b>Right-click</b> the badge for a menu (choose a mode directly, Off, Rename).</li>
+<li><b>NO SENSOR</b>: if the lens or humidity sensor stops reporting, the heater can fall back to Manual (Settings &rarr; Dew heaters) so it never runs blind on stale data.</li>
+</ul>
+
+<h2 id="env">Environment and the graph</h2>
+<p>The ENVIRONMENT box shows air temperature, humidity, dew point and lens temperature.</p>
+<h3>Graph</h3>
+<ul>
+<li>Tick <b>Graph</b> on the ENVIRONMENT heading to show it; un-tick and the window shrinks again. Remembered.</li>
+<li>It draws air, dew point and lens temperature (left axis) plus humidity and the two heater powers in % (right axis, 0-100). One point is added every 30 seconds; 12 hours are kept. History starts when the window opens.</li>
+<li><b>Click a label</b> above the graph to hide or show that line (a hidden line's label is dimmed). Remembered.</li>
+<li><b>Clear</b> wipes the graph and starts again.</li>
+<li><b>&minus; / +</b> under the graph show a shorter or longer time (10 min up to 12 h; default 1 h).</li>
+</ul>
+
+<h2 id="settings">Settings</h2>
+<p>Open from the menu (or from the tray icon). Tabs:</p>
+<h3>Connection</h3>
+<ul>
+<li><b>COM port</b>, <b>Refresh</b>, <b>Find hub</b> (searches for the hub). Choosing <b>Simulator</b> uses the built-in simulated hub.</li>
+<li>Auto-search for the hub if the port changes.</li>
+<li><b>Trace</b> - writes detailed (DEBUG) lines to the log, including every DewSmart evaluation. Un-tick to keep logs small.</li>
+<li><b>Data log (CSV)</b> - writes the readings to a spreadsheet file every N seconds.</li>
+<li><b>Show live status window</b> - (driver) show the dashboard when NINA connects. <b>Hide on close / keep running in tray</b>.</li>
+<li><b>Temperature units</b> &deg;C or &deg;F.</li>
+</ul>
+<h3>Dew heaters</h3>
+<ul>
+<li>Per heater: <b>Auto</b> or <b>Manual</b>, and the manual power.</li>
+<li><b>Warn margin</b> - the lens is in DEW RISK (flashing, heater to full power under DewSmart) when it is less than this above the dew point. Default 1 &deg;F.</li>
+<li><b>Fall back to Manual</b> if the sensors are missing for N seconds (optionally at a set power %).</li>
+<li><b>Restore outputs after a hub reset</b> - puts your switch and heater settings back if the hub restarts.</li>
+<li><b>DEW RISK alarm sound</b> - beeps while in DEW RISK.</li>
+</ul>
+<h3>AUTO</h3>
+<p>Per heater, choose who runs AUTO:</p>
+<ul>
+<li><b>Hub firmware Auto</b> - the hub's built-in ladder; DewSmart does nothing.</li>
+<li><b>Hub firmware Auto, DewSmart only monitors</b> - the hub heats; DewSmart computes and logs what it <i>would</i> do (for comparison).</li>
+<li><b>DewSmart</b> - the program controls the heater (details below).</li>
+</ul>
+<p>Other settings per heater: keep the lens at least N above the dew point (the <b>target</b>; 2-8 &deg;F, under 3 &deg;F is inside sensor error), keep it at least N above the air temperature, <b>Max power</b>, a ceiling above ambient and an absolute ceiling. <b>Profiles</b> store what DewSmart learned for a particular telescope/heater: <b>Save</b>, <b>Save as</b>, <b>Delete</b>, <b>Import</b> (from a <code>.dewprofile</code> file) and <b>Freeze learning</b> (stop that profile from changing).</p>
+<h3>Simulation</h3>
+<p>See <a href="#sim">Simulator</a>.</p>
+<h3>Switch names</h3>
+<p>Rename any output or heater; the names show in the dashboard and in NINA.</p>
+
+<h2 id="dewsmart">DewSmart (the program's heater controller)</h2>
+<p>The hub's own Auto steps the power up in coarse stages once the lens is already close to the dew point, and only goes to 100 % when the lens is at or below it. DewSmart instead holds the lens a chosen distance above the dew point with a steady, smooth correction (a PID controller).</p>
+<ul>
+<li><b>Cautious start</b>: for the first 20 minutes the power is capped while it learns how your heater behaves.</li>
+<li><b>Learned power</b>: it remembers the power that holds the target. A newly learned value is only a <i>proposal</i>. On exit you are asked: <b>Cancel</b> (don't exit), <b>Save As</b> (new named profile / file), <b>Save</b> (update the profile) or <b>Exit without saving</b>. If the program ran hidden for NINA, it asks at the next exit from the window.</li>
+<li><b>Dew-risk boost</b>: if the lens gets closer to the dew point than the Warn margin, the heater goes straight to Max power (the status line says DEW RISK BOOST) and returns to normal control once the margin recovers.</li>
+<li>Switching a heater to Manual or Switch turns DewSmart off for that heater; going back to Auto resumes it without a power jump.</li>
+</ul>
+<div class="tip">Tip: the probe sits on the tube, but dew forms on the front glass, which can be colder. A target of 4-5 &deg;F above the dew point leaves a safety margin for that.</div>
+
+<h2 id="sim">Simulator (no hub needed)</h2>
+<p>Choose the COM port <b>Simulator</b>. A make-believe night plays out: the air cools, humidity rises, and the lens cools below the air and warms when a heater runs. NINA and the dashboard treat it like a real hub. Settings &rarr; Simulation sets the night:</p>
+<ul>
+<li>start temperature, how fast it falls and where it stops, humidity;</li>
+<li>how far the lens runs below the air, how much the heater strap can warm it, lag and dead time;</li>
+<li><b>The front glass is colder than the lens probe by</b> - used only to judge protection (counts minutes the glass was below dew);</li>
+<li><b>Speed</b> 1x, 10x or 60x. 60x is the maximum: faster runs would test the controller unfairly;</li>
+<li>tick boxes to <b>detach</b> the humidity or lens sensor and try the NO SENSOR fallback.</li>
+</ul>
+<p>To compare hub Auto with DewSmart, run the same night twice (heater on "Hub firmware Auto, DewSmart only monitors", then on "DewSmart") and compare the "glass below dew" minutes in the logs. In the simulator the hub's Auto is always the stock firmware ladder.</p>
+
+<h2 id="nina">NINA and the tray</h2>
+<ul>
+<li>NINA starts the program when you connect. It sits in the notification area (tray); right-click the tray icon for Show status window, Settings, temperature units, Exit.</li>
+<li>Closing the window while NINA is connected only hides it. Use <b>Exit</b> in the tray menu to really quit.</li>
+<li>If NINA disconnects and you never opened the window yourself, the program quits and frees the COM port.</li>
+</ul>
+
+<h2 id="logs">Logs</h2>
+<p>Settings and logs live in <code>%LOCALAPPDATA%\GeminiHubAscom</code>. A new log file is written for each program start (<code>logs\driver-date-time.log</code>); files older than 30 days are deleted. Menu &rarr; <b>Open log folder</b> opens it. To reduce logging, un-tick <b>Trace</b> and <b>Data log (CSV)</b> in Settings &rarr; Connection.</p>
+
+<h2 id="trouble">Troubleshooting</h2>
+<ul>
+<li><b>Not connected</b>: check the COM port in Settings; try <b>Find hub</b>. Only one program can use the port.</li>
+<li><b>NO SENSOR</b>: the lens or humidity sensor isn't reporting; check the cable. The heater may have fallen back to Manual.</li>
+<li><b>Help file missing</b>: re-run the installer.</li>
+</ul>
+</body></html>

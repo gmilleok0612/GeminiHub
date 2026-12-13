@@ -1,19 +1,15 @@
-# Gemini Hub: native ASCOM driver and Hub Control app (driver 2.8.1, app 1.5.1)
+> **3.0 (single package):** `installer-suite/` builds ONE setup that installs Gemini Hub Control and the ASCOM drivers together.
+> The app is also the ASCOM local server, so NINA and the dashboard share the hub's COM port. Choose
+> the COM port **Simulator** to run everything on a built-in simulated hub, no board needed.
+
+# Gemini Hub: native ASCOM driver and Hub Control app
 
 An unofficial replacement ASCOM driver and standalone control app for the **Gemini AstroPower & Data Hubs Advanced 3**.
 Not affiliated with or endorsed by the hub's manufacturer.
 
-## Download
-Get the installers from the [Releases page](../../releases/latest):
-- `GeminiHubAdv3_Setup_ASCOM_2.8.1.exe` - ASCOM driver for NINA and other ASCOM programs (needs ASCOM Platform 6.6+)
-- `GeminiHubControl_Setup_App_1.5.1.exe` - standalone Hub Control app (no ASCOM needed)
-- Files with `CN` in the name are the Chinese-language versions.
-
-Windows may warn "Windows protected your PC" because the installers are unsigned: click More info, then Run anyway.
-
-- **ASCOM driver** (Switch + ObservingConditions): USB A-F, DC1-DC5, both dew heaters (Auto / Manual, 0-100 %), voltage, current, power, lens temperature, dew margin, and the hub's AHT20 air temperature / humidity / dew point. For NINA and other ASCOM programs.
-- **Hub Control app**: the same status window and settings as a standalone Windows program.
-- Chinese-language builds (`*.CN` projects) are included.
+- **ASCOM driver** (Switch + ObservingConditions): USB A-F, DC1-DC5, both dew heaters, V / A / W, lens temperature, dew margin, and the hub's AHT20 air temperature / humidity / dew point. For NINA and other ASCOM programs.
+- **Hub Control app**: the same window and settings as a standalone Windows program.
+- **DewSmart**: optional software dew controller (learned power, target margin above the dew point, per-equipment profiles), a heater AUTO / MANUAL / SWITCH badge per heater, DEW RISK and NO SENSOR warnings (flash + optional sound), and a bench simulator.
 - Wire protocol notes: [PROTOCOL.md](PROTOCOL.md). Driver guide: [docs/DRIVER_GUIDE.md](docs/DRIVER_GUIDE.md).
 
 ## Build
@@ -26,4 +22,4 @@ Windows, or Linux with the .NET 8 SDK (targets .NET Framework 4.8):
 Installers are built with Inno Setup from the `.iss` files in `installer/` (driver) and `installer-app/` (app); copy the built DLL / EXE next to the `.iss` first. Prebuilt installers are on the Releases page.
 
 ## Safety
-Heaters keep their last power if the app or driver closes. Use at your own risk; see [LICENSE](LICENSE) (MIT).
+Heaters keep their last power if the app or driver closes. DewSmart hands a heater back to the hub's Auto if sensors go missing, and the NO SENSOR fallback puts it in Manual. Use at your own risk; see [LICENSE](LICENSE) (MIT).

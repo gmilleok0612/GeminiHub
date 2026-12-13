@@ -14,7 +14,7 @@ public class ParserTests
         Assert.True(HubProtocol.TryParseStatus(sim.StatusFrame().TrimEnd('#'), out var s));
         Assert.False(s.Usb[2]); Assert.True(s.Usb[0]);
         Assert.False(s.Dc[2]);              // DC4 is index 2 of DC2..DC5
-        Assert.Equal(37, s.DewManualPercent[1]);
+        Assert.Equal(37, s.DewOutputPct[1]);
         Assert.Equal(-4.5, s.AmbientTempC);
         Assert.Equal(81.2, s.HumidityPct);
         Assert.Equal(12.4, s.Volts, 2);
@@ -87,6 +87,31 @@ public class ConnectionTests
         Assert.Equal(308, c.Firmware);
         Assert.Equal(HubProtocol.IdentReply, c.Ident);
         Assert.NotNull(c.Latest);
+    }
+
+    [Fact]
+    public async Task Old_firmware_never_gets_deadman_commands()
+    {
+        using var sim = new SimulatedHub();           // reports 308
+        using var c = new HubConnection(new HubOptions { Port = sim.Url, BootDelayMs = 0, StatusIdleMs = 500, DeadManSec = 30 }, NullHubLog.Instance);
+        c.Start();
+        Assert.True(await c.WaitForLinkAsync(TimeSpan.FromSeconds(8)));
+        await Task.Delay(1500);
+        lock (sim) Assert.DoesNotContain(sim.Log, l => l.StartsWith(">T") || l.StartsWith(">K"));
+    }
+
+    [Fact]
+    public async Task Firmware_310_arms_deadman_sends_keepalives_and_disarms_on_stop()
+    {
+        using var sim = new SimulatedHub { Firmware = 310 };
+        var c = new HubConnection(new HubOptions { Port = sim.Url, BootDelayMs = 0, StatusIdleMs = 500, DeadManSec = 30 }, NullHubLog.Instance);
+        c.Start();
+        Assert.True(await c.WaitForLinkAsync(TimeSpan.FromSeconds(8)));
+        await Task.Delay(9000);                       // keepalive every 30/4 = 7.5 s
+        lock (sim) { Assert.Contains(">T30#", sim.Log); Assert.Contains(">K#", sim.Log); }
+        c.Stop();
+        await Task.Delay(300);
+        lock (sim) Assert.Equal(">T0#", sim.Log.Last(l => l.StartsWith(">T")));
     }
 
     [Fact]
@@ -179,7 +204,7 @@ public class ConnectionTests
         Assert.Equal(new[] { true, false, false, false, false, false }, s.Usb);
         Assert.Equal(new[] { false, false, false, false }, s.Dc);
         Assert.Equal(new[] { 0, 0 }, s.DewModeFlag);
-        Assert.Equal(new[] { 1.0, 1.0 }, s.DewAutoValue);
+        Assert.Equal(new[] { 1.0, 1.0 }, s.DewEnabled);
     }
 
     [Fact]

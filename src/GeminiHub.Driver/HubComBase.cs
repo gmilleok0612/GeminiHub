@@ -14,9 +14,18 @@ namespace ASCOM.GeminiHubAdv3
 
         protected abstract string DeviceTypeName { get; }
 
-        public string DriverVersion => "2.8.1";
+        protected HubComBase() { ComLifetime.ObjectCreated(); }
+
+        // A client that releases the object without Connected = false must not keep the COM port open.
+        ~HubComBase()
+        {
+            try { if (_connected) { _connected = false; DriverHost.Disconnect(); } } catch { }
+            ComLifetime.ObjectReleased();
+        }
+
+        public string DriverVersion => "3.0.30";
         public string DriverInfo => L.T("Gemini Power & Data Hubs Advanced 3 native ASCOM driver " + DriverVersion +
-                                    " (opens the COM port on connect, closes it on disconnect)",
+                                    " (shares the COM port with the Gemini Hub Control app)",
                                     "Gemini Power & Data Hubs Advanced 3 原生 ASCOM 驱动 " + DriverVersion + "（连接时打开 COM 端口，断开时关闭）");
         public ArrayList SupportedActions => new ArrayList();
 

@@ -5,7 +5,6 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using ASCOM;
-using ASCOM.Common.DeviceInterfaces;
 
 namespace GeminiHub.Server;
 
@@ -153,7 +152,7 @@ public static class Alpaca
         await ctx.Response.WriteAsync(JsonSerializer.Serialize(body, J));
     }
 
-    public static void Map(WebApplication app, IReadOnlyList<AlpacaDevice> devices, SettingsStore store)
+    public static void Map(WebApplication app, IReadOnlyList<AlpacaDevice> devices)
     {
         app.MapGet("/management/apiversions", ctx => Respond(ctx, ClientTx(ctx), () => new[] { 1 }));
         app.MapGet("/management/v1/description", ctx => Respond(ctx, ClientTx(ctx), () => new

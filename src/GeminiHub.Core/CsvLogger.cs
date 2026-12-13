@@ -9,9 +9,10 @@ namespace GeminiHub.Core;
 /// </summary>
 public sealed class CsvLogger
 {
+    // Dew*Mode: 0=Auto 1=Manual 2=ON/OFF. Dew*Enabled: heater on flag. Dew*OutputPct: actual PWM percent in every mode.
     public const string Header =
         "LocalTime,UtcTime,LensC,AmbientC,HumidityPct,DewPointC,LensMinusDewC,LensMinusAmbientC," +
-        "Dew1Flag,Dew1AutoValue,Dew1ManualPct,Dew2Flag,Dew2AutoValue,Dew2ManualPct,Volts,Amps,Watts,RawFrame";
+        "Dew1Mode,Dew1Enabled,Dew1OutputPct,Dew2Mode,Dew2Enabled,Dew2OutputPct,Volts,Amps,Watts,RawFrame";
 
     private readonly ISettingsStore _store;
     private readonly IHubLog _log;
@@ -19,6 +20,10 @@ public sealed class CsvLogger
     private string? _file;
     private DateTime _lastWrite = DateTime.MinValue;
     private bool _reportedError;
+
+    /// <summary>Optional extra columns (inserted before RawFrame): the header text and a function returning the values for one row.</summary>
+    public string? ExtraHeader { get; set; }
+    public Func<string>? ExtraValues { get; set; }
 
     public CsvLogger(ISettingsStore store, IHubLog? log = null) { _store = store; _log = log ?? NullHubLog.Instance; }
 
@@ -44,10 +49,10 @@ public sealed class CsvLogger
                     var dir = Path.Combine(_store.Dir, "logs");
                     Directory.CreateDirectory(dir);
                     _file = Path.Combine(dir, $"hub-data-{now:yyyyMMdd-HHmmss}.csv");
-                    File.WriteAllText(_file, Header + Environment.NewLine, new UTF8Encoding(false));
+                    File.WriteAllText(_file, (ExtraHeader == null ? Header : Header.Replace(",RawFrame", "," + ExtraHeader + ",RawFrame")) + Environment.NewLine, new UTF8Encoding(false));
                     _log.Info("CSV data log started: " + _file);
                 }
-                File.AppendAllText(_file, Line(st, now) + Environment.NewLine, new UTF8Encoding(false));
+                File.AppendAllText(_file, Line(st, now, ExtraValues?.Invoke()) + Environment.NewLine, new UTF8Encoding(false));
                 _lastWrite = now;
                 _reportedError = false;
             }
@@ -59,7 +64,7 @@ public sealed class CsvLogger
         }
     }
 
-    internal static string Line(HubStatus st, DateTime local)
+    internal static string Line(HubStatus st, DateTime local, string? extra = null)
     {
         string N(double v, string f) => double.IsNaN(v) || double.IsInfinity(v) ? "" : v.ToString(f, CultureInfo.InvariantCulture);
         string Diff(double a, double b) => double.IsNaN(a) || double.IsNaN(b) ? "" : (a - b).ToString("0.00", CultureInfo.InvariantCulture);
@@ -69,9 +74,9 @@ public sealed class CsvLogger
             local.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
             N(st.LensTempC, "0.00"), N(st.AmbientTempC, "0.00"), N(st.HumidityPct, "0.0"), N(st.DewPointC, "0.00"),
             Diff(st.LensTempC, st.DewPointC), Diff(st.LensTempC, st.AmbientTempC),
-            st.DewModeFlag[0].ToString(CultureInfo.InvariantCulture), N(st.DewAutoValue[0], "0.##"), N(st.DewManualPercent[0], "0.##"),
-            st.DewModeFlag[1].ToString(CultureInfo.InvariantCulture), N(st.DewAutoValue[1], "0.##"), N(st.DewManualPercent[1], "0.##"),
+            st.DewModeFlag[0].ToString(CultureInfo.InvariantCulture), N(st.DewEnabled[0], "0.##"), N(st.DewOutputPct[0], "0.##"),
+            st.DewModeFlag[1].ToString(CultureInfo.InvariantCulture), N(st.DewEnabled[1], "0.##"), N(st.DewOutputPct[1], "0.##"),
             N(st.Volts, "0.00"), N(st.Amps, "0.00"), N(st.Watts, "0.0"),
-            raw);
+            extra == null ? raw : extra + "," + raw);
     }
 }

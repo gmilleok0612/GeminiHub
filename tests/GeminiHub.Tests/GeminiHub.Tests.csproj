@@ -15,5 +15,8 @@
     <ProjectReference Include="../../src/GeminiHub.Driver/GeminiHub.Driver.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../src/GeminiHub.Driver.CN/GeminiHub.Driver.CN.csproj" ReferenceOutputAssembly="false" />
     <PackageReference Include="ASCOM.DeviceInterfaces" Version="7.1.2" />
+    <Compile Include="../../src/GeminiHub.TestTool/StepTestEngine.cs" Link="TestTool/StepTestEngine.cs" />
+    <Compile Include="../../src/GeminiHub.TestTool/TestSession.cs" Link="TestTool/TestSession.cs" />
+    <Compile Include="../../src/GeminiHub.TestTool/TestLog.cs" Link="TestTool/TestLog.cs" />
   </ItemGroup>
 </Project>

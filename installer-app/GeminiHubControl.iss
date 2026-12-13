@@ -5,7 +5,7 @@
 ; ============================================================================
 
 #define MyAppName "Gemini Hub Control"
-#define MyAppVersion "1.5.1"
+#define MyAppVersion "1.5.33"
 #define MyAppPublisher "GRM"
 #define MyExe "GeminiHubControl.exe"
 
