@@ -61,7 +61,7 @@ public class HubServiceTests
         f.Sim.DewManual[0] = 0;                       // the hub forgot its Manual power while in Auto
         f.Hub.SetDewMode(1, DewMode.Manual);
         ServiceFixture.Until(() => f.Sim.DewManual[0] == 60).GetAwaiter().GetResult();
-        ServiceFixture.Until(() => (int)f.Hub.Status!.DewManualPercent[0] == 60).GetAwaiter().GetResult();
+        ServiceFixture.Until(() => (int)f.Hub.Status!.DewOutputPct[0] == 60).GetAwaiter().GetResult();
     }
 
     [Fact]
@@ -191,7 +191,7 @@ public class CsvLoggerTests
     private static HubStatus St(double lens, double amb, double dew) => new HubStatus
     {
         LensTempC = lens, AmbientTempC = amb, HumidityPct = 55, DewPointC = dew,
-        DewAutoValue = new[] { 42.0, 0 }, DewManualPercent = new[] { 0.0, 30 }, Volts = 12.1, Amps = 1.2, Watts = 14.5,
+        DewEnabled = new[] { 42.0, 0 }, DewOutputPct = new[] { 0.0, 30 }, Volts = 12.1, Amps = 1.2, Watts = 14.5,
         Raw = "*Gtest\"quote"
     };
 
@@ -256,7 +256,9 @@ public class CsvLoggerIntegrationTests
         ServiceFixture.Until(() => Directory.Exists(logs) && Directory.GetFiles(logs, "hub-data-*.csv").Length == 1
             && File.ReadAllLines(Directory.GetFiles(logs, "hub-data-*.csv")[0]).Length >= 2, 15000).GetAwaiter().GetResult();
         var lines = File.ReadAllLines(Directory.GetFiles(logs, "hub-data-*.csv")[0]);
-        Assert.Equal(CsvLogger.Header, lines[0]);
-        Assert.True(lines[1].Split(',').Length >= CsvLogger.Header.Split(',').Length, "row has all columns");
+        Assert.StartsWith(CsvLogger.Header.Substring(0, CsvLogger.Header.Length - ",RawFrame".Length), lines[0]);
+        Assert.EndsWith(",RawFrame", lines[0]);
+        Assert.Contains("Pid1Mode", lines[0]);
+        Assert.True(lines[1].Split(',').Length >= CsvLogger.Header.Split(',').Length + 12, "row has all columns");
     }
 }

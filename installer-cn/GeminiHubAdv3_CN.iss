@@ -7,7 +7,7 @@
 ; ============================================================================
 
 #define MyAppName "Gemini Hub Advanced 3 ASCOM 驱动（中文版）"
-#define MyAppVersion "2.8.1"
+#define MyAppVersion "2.8.2"
 #define MyAppPublisher "GRM"
 #define DriverDLL "ASCOM.GeminiHubAdv3CN.dll"
 

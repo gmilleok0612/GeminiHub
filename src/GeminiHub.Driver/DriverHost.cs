@@ -20,8 +20,6 @@ namespace ASCOM.GeminiHubAdv3
             Load();
         }
 
-        private static string Inv(double d) => d.ToString("R", CultureInfo.InvariantCulture);
-
         private void Load()
         {
             try
@@ -37,6 +35,7 @@ namespace ASCOM.GeminiHubAdv3
                 string S(string k, string d) => kv.TryGetValue(k, out var v) ? v : d;
                 bool B(string k, bool d) => kv.TryGetValue(k, out var v) ? v == "1" || v.Equals("true", StringComparison.OrdinalIgnoreCase) : d;
                 int I(string k, int d) => kv.TryGetValue(k, out var v) && int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : d;
+                double Dbl(string k, double d) => kv.TryGetValue(k, out var v) && double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) && !double.IsNaN(n) && !double.IsInfinity(n) ? n : d;
 
                 var c = Current;
                 c.Port = S("Port", "");
@@ -49,14 +48,58 @@ namespace ASCOM.GeminiHubAdv3
                 c.AlwaysOnTop = B("AlwaysOnTop", false);
                 c.HideOnClose = B("HideOnClose", true);
                 c.AppHideOnClose = B("AppHideOnClose", false);
+                c.DewRiskSound = B("DewRiskSound", true);
+                c.ShowEnvGraph = B("ShowEnvGraph", false);
+                c.EnvGraphHidden = I("EnvGraphHidden", 0);
+                c.EnvGraphSpanMin = I("EnvGraphSpanMin", 60);
+                c.RedMode = B("RedMode", false);
                 c.WindowX = I("WindowX", int.MinValue); c.WindowY = I("WindowY", int.MinValue);
                 c.Dtr = B("Dtr", true); c.Rts = B("Rts", true);
                 c.RestoreOnReconnect = B("RestoreOnReconnect", true);
+                c.DewWarnMarginC = Math.Max(0.1, Math.Min(5.0, Dbl("DewWarnMarginC", 1.0 / 1.8)));
                 c.DewSensorFallback = B("DewSensorFallback", true);
                 c.DewFallbackDelaySec = Math.Max(1, I("DewFallbackDelaySec", 20));
                 c.DewFallbackPercent = I("DewFallbackPercent", -1);
                 c.DewModes = new[] { Num(I("DewMode1", 0)), Num(I("DewMode2", 0)) };
                 c.DewManual = new[] { Math.Max(-1, Math.Min(100, I("DewManual1", -1))), Math.Max(-1, Math.Min(100, I("DewManual2", -1))) };
+                c.DewSmartMode = new[] { Math.Max(0, Math.Min(2, I("DewSmartMode1", 0))), Math.Max(0, Math.Min(2, I("DewSmartMode2", 0))) };
+                c.DewAutoEngine = new[] { kv.ContainsKey("DewAutoEngine1") ? Math.Max(0, Math.Min(2, I("DewAutoEngine1", 0))) : c.DewSmartMode[0], kv.ContainsKey("DewAutoEngine2") ? Math.Max(0, Math.Min(2, I("DewAutoEngine2", 0))) : c.DewSmartMode[1] };   // older files: AUTO uses what DewSmart was set to
+                c.DewSmartTarget = new[] { Math.Max(0, Math.Min(15, Dbl("DewSmartTarget1", 2.5))), Math.Max(0, Math.Min(15, Dbl("DewSmartTarget2", 2.5))) };
+                c.DewSmartMaxPct = new[] { Math.Max(0, Math.Min(100, I("DewSmartMax1", 80))), Math.Max(0, Math.Min(100, I("DewSmartMax2", 80))) };
+                c.DewSmartRef = new[] { Math.Max(0, Math.Min(1, I("DewSmartRef1", 0))), Math.Max(0, Math.Min(1, I("DewSmartRef2", 0))) };
+                c.DewSmartCeilAbsC = new[] { Math.Max(0, Math.Min(80, Dbl("DewSmartAbs1", 0))), Math.Max(0, Math.Min(80, Dbl("DewSmartAbs2", 0))) };
+                c.DewSmartCeilAboveAmbC = new[] { Math.Max(0, Math.Min(40, Dbl("DewSmartCeil1", 5.5))), Math.Max(0, Math.Min(40, Dbl("DewSmartCeil2", 5.5))) };
+                c.DewSmartPending = new[] { Math.Max(-1, Math.Min(100, Dbl("DewSmartPending1", -1))), Math.Max(-1, Math.Min(100, Dbl("DewSmartPending2", -1))) };
+                c.DewSmartBaseline = new[] { Math.Max(0, Math.Min(100, Dbl("DewSmartBaseline1", 0))), Math.Max(0, Math.Min(100, Dbl("DewSmartBaseline2", 0))) };
+                c.DewProfileActive = new[] { S("DewProfileActive1", "").Trim(), S("DewProfileActive2", "").Trim() };
+                for (int n = 1; n <= 40; n++)
+                {
+                    var raw = S("Profile." + n, ""); if (raw.Length == 0) continue;
+                    var f = raw.Split('|'); if (f.Length < 7 || f[0].Trim().Length == 0) continue;
+                    double D(int k, double d) { double v; return double.TryParse(f[k], NumberStyles.Float, CultureInfo.InvariantCulture, out v) ? v : d; }
+                    c.DewProfiles.Add(new DewProfile { Name = f[0].Trim(), Target = Math.Max(0, Math.Min(15, D(1, 2.5))), Ref = D(2, 0) >= 1 ? 1 : 0, MaxPct = (int)Math.Max(0, Math.Min(100, D(3, 80))),
+                        CeilAboveAmbC = Math.Max(0, Math.Min(40, D(4, 5.5))), CeilAbsC = Math.Max(0, Math.Min(80, D(5, 0))), Baseline = Math.Max(0, Math.Min(100, D(6, 0))), Frozen = f.Length > 7 && f[7].Trim() == "1" });
+                }
+                c.DewSmartKp = Math.Max(0.5, Math.Min(100, Dbl("DewSmartKp", 30)));
+                c.DewSmartTiSec = Math.Max(60, Math.Min(36000, Dbl("DewSmartTiSec", 300)));
+                c.DewSmartTdSec = Math.Max(0, Math.Min(1800, Dbl("DewSmartTdSec", 0)));
+                if (c.DewSmartKp == 10 && c.DewSmartTiSec == 1200 && c.DewSmartTdSec == 120) { c.DewSmartKp = 20; c.DewSmartTiSec = 600; c.DewSmartTdSec = 0; }   // 2.9.0 untuned defaults -> 2.9.1 tuned
+                if (c.DewSmartKp == 20 && c.DewSmartTiSec == 600 && c.DewSmartTdSec == 0) { c.DewSmartKp = 30; c.DewSmartTiSec = 300; }   // 2.9.1 defaults -> 2.9.16 (smaller shortfall below the target while the night worsens)
+                c.DewSmartIntervalSec = Math.Max(10, Math.Min(300, I("DewSmartIntervalSec", 30)));
+                c.DewSmartStaleSec = Math.Max(20, Math.Min(600, I("DewSmartStaleSec", 60)));
+                c.BenchAmbientC = Math.Max(-40, Math.Min(50, Dbl("BenchAmbientC", 10)));
+                c.BenchFallCPerHour = Math.Max(-5, Math.Min(15, Dbl("BenchFallCPerHour", 1.7)));
+                c.BenchFloorC = Math.Max(-60, Math.Min(50, Dbl("BenchFloorC", 2.2)));
+                c.BenchHumidity = Math.Max(5, Math.Min(100, Dbl("BenchHumidity", 70)));
+                c.BenchHumidityRisePerHour = Math.Max(-20, Math.Min(20, Dbl("BenchHumidityRise", 7.65)));
+                c.BenchSpeed = Math.Max(1, Math.Min(60, Dbl("BenchSpeed", 10)));
+                c.BenchHumiditySensor = B("BenchHumiditySensor", true); c.BenchLensSensor = B("BenchLensSensor", true);
+                c.BenchLensBelowAirC = Math.Max(0, Math.Min(15, Dbl("BenchLensBelowAirC", 1.7)));
+                c.BenchStrapRiseC = Math.Max(0, Math.Min(30, Dbl("BenchStrapRiseC", 4)));
+                c.BenchGlassBelowProbeC = Math.Max(0, Math.Min(10, Dbl("BenchGlassBelowProbeC", 0)));
+                c.BenchLagMinutes = Math.Max(0.5, Math.Min(60, Dbl("BenchLagMinutes", 6)));
+                c.BenchDeadTimeSec = Math.Max(0, Math.Min(300, Dbl("BenchDeadTimeSec", 30)));
+                c.BenchHeater = Math.Max(1, Math.Min(2, I("BenchHeater", 1)));
                 c.Locked = new HashSet<int>();
                 foreach (var t in S("Locked", "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
                     if (int.TryParse(t.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var lk) && ((lk >= 0 && lk <= 10) || lk == 100 || lk == 101)) c.Locked.Add(lk);
@@ -95,10 +138,16 @@ namespace ASCOM.GeminiHubAdv3
                     sb.AppendLine("AlwaysOnTop=" + (c.AlwaysOnTop ? 1 : 0));
                     sb.AppendLine("HideOnClose=" + (c.HideOnClose ? 1 : 0));
                     sb.AppendLine("AppHideOnClose=" + (c.AppHideOnClose ? 1 : 0));
+                    sb.AppendLine("DewRiskSound=" + (c.DewRiskSound ? 1 : 0));
+                    sb.AppendLine("ShowEnvGraph=" + (c.ShowEnvGraph ? 1 : 0));
+                    sb.AppendLine("EnvGraphHidden=" + c.EnvGraphHidden);
+                    sb.AppendLine("EnvGraphSpanMin=" + c.EnvGraphSpanMin);
+                    sb.AppendLine("RedMode=" + (c.RedMode ? 1 : 0));
                     if (c.WindowX != int.MinValue) { sb.AppendLine("WindowX=" + c.WindowX.ToString(CultureInfo.InvariantCulture)); sb.AppendLine("WindowY=" + c.WindowY.ToString(CultureInfo.InvariantCulture)); }
                     sb.AppendLine("Dtr=" + (c.Dtr ? 1 : 0));
                     sb.AppendLine("Rts=" + (c.Rts ? 1 : 0));
                     sb.AppendLine("RestoreOnReconnect=" + (c.RestoreOnReconnect ? 1 : 0));
+                    sb.AppendLine("DewWarnMarginC=" + c.DewWarnMarginC.ToString("0.###", CultureInfo.InvariantCulture));
                     sb.AppendLine("DewSensorFallback=" + (c.DewSensorFallback ? 1 : 0));
                     sb.AppendLine("DewFallbackDelaySec=" + c.DewFallbackDelaySec.ToString(CultureInfo.InvariantCulture));
                     sb.AppendLine("DewFallbackPercent=" + c.DewFallbackPercent.ToString(CultureInfo.InvariantCulture));
@@ -106,6 +155,34 @@ namespace ASCOM.GeminiHubAdv3
                     sb.AppendLine("DewMode2=" + c.DewModes[1].ToString(CultureInfo.InvariantCulture));
                     sb.AppendLine("DewManual1=" + c.DewManual[0].ToString(CultureInfo.InvariantCulture));
                     sb.AppendLine("DewManual2=" + c.DewManual[1].ToString(CultureInfo.InvariantCulture));
+                    for (int h = 0; h < 2; h++)
+                    {
+                        sb.AppendLine("DewAutoEngine" + (h + 1) + "=" + c.DewAutoEngine[h].ToString(CultureInfo.InvariantCulture));
+                        sb.AppendLine("DewSmartMode" + (h + 1) + "=" + c.DewSmartMode[h].ToString(CultureInfo.InvariantCulture));
+                        sb.AppendLine("DewSmartTarget" + (h + 1) + "=" + c.DewSmartTarget[h].ToString("0.0#", CultureInfo.InvariantCulture));
+                        sb.AppendLine("DewSmartMax" + (h + 1) + "=" + c.DewSmartMaxPct[h].ToString(CultureInfo.InvariantCulture));
+                        sb.AppendLine("DewSmartRef" + (h + 1) + "=" + c.DewSmartRef[h].ToString(CultureInfo.InvariantCulture));
+                        sb.AppendLine("DewSmartAbs" + (h + 1) + "=" + c.DewSmartCeilAbsC[h].ToString("0.0#", CultureInfo.InvariantCulture));
+                        sb.AppendLine("DewSmartCeil" + (h + 1) + "=" + c.DewSmartCeilAboveAmbC[h].ToString("0.0#", CultureInfo.InvariantCulture));
+                        sb.AppendLine("DewSmartPending" + (h + 1) + "=" + c.DewSmartPending[h].ToString("0.0", CultureInfo.InvariantCulture));
+                        sb.AppendLine("DewSmartBaseline" + (h + 1) + "=" + c.DewSmartBaseline[h].ToString("0.0", CultureInfo.InvariantCulture));
+                    }
+                    sb.AppendLine("DewProfileActive1=" + (c.DewProfileActive[0] ?? ""));
+                    sb.AppendLine("DewProfileActive2=" + (c.DewProfileActive[1] ?? ""));
+                    for (int n = 0; n < c.DewProfiles.Count && n < 40; n++)
+                    {
+                        var pr = c.DewProfiles[n]; var ic = CultureInfo.InvariantCulture;
+                        sb.AppendLine("Profile." + (n + 1) + "=" + pr.Name.Replace("|", " ").Replace("\r", " ").Replace("\n", " ") + "|" + pr.Target.ToString("0.0#", ic) + "|" + pr.Ref + "|" + pr.MaxPct + "|" + pr.CeilAboveAmbC.ToString("0.0#", ic) + "|" + pr.CeilAbsC.ToString("0.0#", ic) + "|" + pr.Baseline.ToString("0.0", ic) + "|" + (pr.Frozen ? "1" : "0"));
+                    }
+                    sb.AppendLine("DewSmartKp=" + c.DewSmartKp.ToString("0.0##", CultureInfo.InvariantCulture));
+                    sb.AppendLine("DewSmartTiSec=" + c.DewSmartTiSec.ToString("0", CultureInfo.InvariantCulture));
+                    sb.AppendLine("DewSmartTdSec=" + c.DewSmartTdSec.ToString("0", CultureInfo.InvariantCulture));
+                    sb.AppendLine("DewSmartIntervalSec=" + c.DewSmartIntervalSec.ToString(CultureInfo.InvariantCulture));
+                    sb.AppendLine("DewSmartStaleSec=" + c.DewSmartStaleSec.ToString(CultureInfo.InvariantCulture));
+                    foreach (var kv in new (string, double)[] { ("BenchAmbientC", c.BenchAmbientC), ("BenchFallCPerHour", c.BenchFallCPerHour), ("BenchFloorC", c.BenchFloorC), ("BenchHumidity", c.BenchHumidity), ("BenchHumidityRise", c.BenchHumidityRisePerHour), ("BenchSpeed", c.BenchSpeed), ("BenchLensBelowAirC", c.BenchLensBelowAirC), ("BenchStrapRiseC", c.BenchStrapRiseC), ("BenchGlassBelowProbeC", c.BenchGlassBelowProbeC), ("BenchLagMinutes", c.BenchLagMinutes), ("BenchDeadTimeSec", c.BenchDeadTimeSec) })
+                        sb.AppendLine(kv.Item1 + "=" + kv.Item2.ToString("0.0##", CultureInfo.InvariantCulture));
+                    sb.AppendLine("BenchHeater=" + c.BenchHeater.ToString(CultureInfo.InvariantCulture));
+                    sb.AppendLine("BenchHumiditySensor=" + (c.BenchHumiditySensor ? "1" : "0")); sb.AppendLine("BenchLensSensor=" + (c.BenchLensSensor ? "1" : "0"));
                     if (c.Locked.Count > 0) sb.AppendLine("Locked=" + string.Join(",", c.Locked.OrderBy(k => k).Select(k => k.ToString(CultureInfo.InvariantCulture))));
                     foreach (var n in c.Names.OrderBy(k => k.Key))
                         if (!string.IsNullOrWhiteSpace(n.Value))
@@ -142,6 +219,8 @@ namespace ASCOM.GeminiHubAdv3
         private static int _connected;
         /// <summary>True in the standalone app: the app owns the window, so the driver's own status window never opens.</summary>
         public static bool Standalone;
+        /// <summary>True while the process was started by COM for an ASCOM client and no user has opened the window yet.</summary>
+        public static bool Embedded;
 
         public static IniSettingsStore Store { get { Init(); return _store!; } }
         public static HubService Hub { get { Init(); return _hub!; } }
@@ -237,6 +316,7 @@ namespace ASCOM.GeminiHubAdv3
 
         private static void ResolvePort(HubSettings s)
         {
+            if (s.BenchSimEnabled) return;   // the simulated hub needs no COM port
             if (!s.AutoSearch && !string.IsNullOrWhiteSpace(s.Port)) return;
             if (!s.AutoSearch)   // no port and no auto search: let HubService produce the standard message
                 return;
@@ -264,7 +344,7 @@ namespace ASCOM.GeminiHubAdv3
         {
             Store.Save();
             var s = Settings;
-            if (Hub.Running && (!string.Equals(oldPort, s.Port, StringComparison.OrdinalIgnoreCase) || oldDtr != s.Dtr || oldRts != s.Rts))
+            if (Hub.Running && (!string.Equals(oldPort, s.EffectivePort, StringComparison.OrdinalIgnoreCase) || oldDtr != s.Dtr || oldRts != s.Rts))
                 Hub.Restart();
             StatusWindow.OnSettingsChanged();
         }

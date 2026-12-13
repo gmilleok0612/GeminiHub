@@ -13,8 +13,18 @@ public interface ITransport : IDisposable
 public static class TransportFactory
 {
     /// <summary>"COM5" (or /dev/ttyUSB0) opens a serial port; "tcp://host:port" opens a TCP socket (simulator, ser2net).</summary>
+    /// <summary>The name that stands for the built-in hub simulator wherever a COM port is chosen.</summary>
+    public const string SimulatorPort = "Simulator";
+
+    /// <summary>Set by the program that carries the simulator (the app); returns the simulator's tcp:// address.</summary>
+    public static Func<string>? SimulatorUrl;
+
+    public static bool IsSimulator(string? port) => string.Equals(port?.Trim(), SimulatorPort, StringComparison.OrdinalIgnoreCase);
+
     public static ITransport Open(string port, bool dtr, bool rts)
     {
+        if (IsSimulator(port))
+            port = SimulatorUrl?.Invoke() ?? throw new IOException("The built-in simulator is not available in this build.");
         if (port.StartsWith("tcp://", StringComparison.OrdinalIgnoreCase))
         {
             var u = new Uri(port);

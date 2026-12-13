@@ -1,5 +1,4 @@
 using System.IO.Ports;
-using System.Text.Json;
 using GeminiHub.Core;
 
 namespace GeminiHub.Server;

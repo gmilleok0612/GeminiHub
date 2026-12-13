@@ -1,7 +1,6 @@
 using System.Text;
 using GeminiHub.Core;
 using GeminiHub.Server;
-using Microsoft.Extensions.Logging;
 
 // ---- CLI helpers that don't start the server -------------------------------------------------
 if (args.Contains("--list-ports"))
@@ -68,7 +67,7 @@ var devices = new List<AlpacaDevice>
     Alpaca.ForSwitch(app.Services.GetRequiredService<SwitchDevice>(), store.Current.SwitchUniqueId),
     Alpaca.ForConditions(app.Services.GetRequiredService<ObservingConditionsDevice>(), store.Current.ConditionsUniqueId),
 };
-Alpaca.Map(app, devices, store);
+Alpaca.Map(app, devices);
 WebUi.Map(app, hub, store);
 
 try { hub.StartIfHolding(); } catch (Exception ex) { app.Logger.LogWarning("{Msg}", ex.Message); }

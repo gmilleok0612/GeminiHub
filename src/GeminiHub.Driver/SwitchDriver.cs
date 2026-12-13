@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Runtime.InteropServices;
 using ASCOM.DeviceInterface;
 using GeminiHub.Core;
@@ -66,7 +65,7 @@ namespace ASCOM.GeminiHubAdv3
                 case K.Dc1: v = 1; break;
                 case K.Dc: v = s.Dc[d.Ch - 2] ? 1 : 0; break;
                 // The hub reports no real power in Auto (only an enabled flag), so both modes show the stored Manual percent.
-                case K.Dew: v = s.DewManualPercent[d.Ch - 1]; break;
+                case K.Dew: v = s.DewOutputPct[d.Ch - 1]; break;
                 case K.DewMode: v = hub.GetDewMode(d.Ch) == DewMode.Auto ? 1 : 0; break;
                 case K.DewSwitch: v = hub.DewSwitchOn(d.Ch, s) ? 1 : 0; break;
                 case K.Volts: v = s.Volts; break;
@@ -126,8 +125,7 @@ namespace ASCOM.GeminiHubAdv3
                         if (value < 0.5) { if (hub.GetDewMode(d.Ch) != DewMode.Switch) hub.SetDewMode(d.Ch, DewMode.Manual); }   // already not Auto: leave a Switch port alone
                         else
                         {
-                            hub.SetDewMode(d.Ch, DewMode.Auto);
-                            hub.SetDewValue(d.Ch, 1);   // make sure the Auto heater is enabled (Auto does nothing while disabled)
+                            hub.EngageAuto(d.Ch);   // AUTO as chosen in settings: hub firmware Auto or DewSmart (also enables the heater)
                         }
                         DriverHost.Store.Save(); break;
                 }

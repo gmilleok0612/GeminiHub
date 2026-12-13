@@ -22,8 +22,20 @@ public sealed class FileHubLog : IHubLog
     private readonly string _dir; private readonly string _prefix; private readonly object _lk = new();
     /// <summary>Also write Debug lines (every TX/RX frame). Can be changed at any time.</summary>
     public volatile bool IncludeDebug;
+    private readonly string _file;
+    /// <summary>One log file per program start (driver-yyyyMMdd-HHmmss.log), so every run is its own file. Logs older than 30 days are removed.</summary>
     public FileHubLog(string dir, string prefix = "driver", bool includeDebug = false)
-    { _dir = dir; _prefix = prefix; IncludeDebug = includeDebug; }
+    {
+        _dir = dir; _prefix = prefix; IncludeDebug = includeDebug;
+        _file = Path.Combine(dir, $"{prefix}-{DateTime.Now:yyyyMMdd-HHmmss}.log");
+        try
+        {
+            if (Directory.Exists(dir))
+                foreach (var f in Directory.GetFiles(dir, prefix + "-*.log"))
+                    if (File.GetLastWriteTime(f) < DateTime.Now.AddDays(-30)) File.Delete(f);
+        }
+        catch { }
+    }
     public void Debug(string m) { if (IncludeDebug) Write("DEBUG", m); }
     public void Info(string m) => Write("INFO ", m);
     public void Warn(string m) => Write("WARN ", m);
@@ -34,7 +46,7 @@ public sealed class FileHubLog : IHubLog
             lock (_lk)
             {
                 Directory.CreateDirectory(_dir);
-                File.AppendAllText(Path.Combine(_dir, $"{_prefix}-{DateTime.Now:yyyyMMdd}.log"),
+                File.AppendAllText(_file,
                     $"{DateTime.Now:HH:mm:ss.fff} {level} {m}{Environment.NewLine}");
             }
         }

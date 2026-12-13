@@ -12,6 +12,8 @@ public sealed class HubOptions
     public int StatusIdleMs { get; set; } = 2000;
     public int LinkTimeoutMs { get; set; } = 10000;
     public int ConfirmMs { get; set; } = 2500;
+    /// <summary>Firmware 310+ only: if the hub hears nothing for this long it puts both heaters back in Auto. 0 = off.</summary>
+    public int DeadManSec { get; set; } = 120;
     public string LineEnding { get; set; } = "\n";
 }
 
@@ -31,7 +33,7 @@ public sealed class HubConnection : IDisposable
     private Task? _supervisor;
     private volatile ITransport? _t;
     private volatile HubStatus? _latest;
-    private long _lastRx, _lastStatus, _lastPoll;
+    private long _lastRx, _lastStatus, _lastPoll, _lastKeep;
     private TaskCompletionSource<string>? _identWait, _verWait;
     private volatile bool _linkUp;
     private string? _lastError;
@@ -42,6 +44,8 @@ public sealed class HubConnection : IDisposable
     }
 
     public HubStatus? Latest => _latest;
+    /// <summary>Milliseconds since the last status frame arrived.</summary>
+    public long StatusAgeMs => Clock.Ms - Interlocked.Read(ref _lastStatus);
     public bool LinkUp => _linkUp;
     public string? LastError => _lastError;
     public string? Ident { get; private set; }
@@ -64,6 +68,8 @@ public sealed class HubConnection : IDisposable
         var cts = _cts; var sup = _supervisor;
         _cts = null; _supervisor = null;
         if (cts == null) return;
+        if (Firmware >= HubProtocol.SafeguardFirmware && _o.DeadManSec >= 30)
+            try { Send(HubProtocol.ArmDeadMan(0)); Thread.Sleep(50); } catch { } // clean exit: disarm so other software is not surprised
         cts.Cancel();
         try { sup?.Wait(3000); } catch { }
         CloseTransport();
@@ -194,6 +200,12 @@ public sealed class HubConnection : IDisposable
             if (failure.Task.IsCompleted) throw await failure.Task;
         }
         if (_latest == null) throw new TimeoutException(L.T("No usable status frame from hub", "集线器没有返回可用的状态数据") + (_lastError != null ? " (" + _lastError + ")" : ""));
+        if (Firmware >= HubProtocol.SafeguardFirmware && _o.DeadManSec >= 30)
+        {
+            Send(HubProtocol.ArmDeadMan(_o.DeadManSec));
+            Touch(ref _lastKeep);
+            _log.Info($"Dead-man timer armed: {_o.DeadManSec} s");
+        }
         SetLink(true);
         _log.Info($"Hub connected: fw {Firmware}");
     }
@@ -212,6 +224,12 @@ public sealed class HubConnection : IDisposable
             {
                 Touch(ref _lastPoll);
                 Send(HubProtocol.CmdStatus);
+            }
+            if (Firmware >= HubProtocol.SafeguardFirmware && _o.DeadManSec >= 30 &&
+                now - Interlocked.Read(ref _lastKeep) > _o.DeadManSec * 1000L / 4)
+            {
+                Touch(ref _lastKeep);
+                Send(HubProtocol.CmdKeepAlive);
             }
         }
     }

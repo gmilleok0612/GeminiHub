@@ -44,6 +44,9 @@ Data log (CSV)
   lens temperature, lens minus dew point, lens minus ambient, both heaters' values, and volts/amps/watts to a CSV file in
   the log folder (Settings > Open log folder). One new file, hub-data-<date>-<time>.csv, per connection. Excel can open it;
   copy the file first if it is still being written. Use it to see what the hub's own Auto mode does over a night.
+  Heater columns: Dew1/Dew2Mode (0 = Auto, 1 = Manual, 2 = ON/OFF), Dew1/Dew2Enabled (1 = heater on), Dew1/Dew2OutputPct
+  (the actual heater power in percent, in every mode). Version 1.5.2 renamed these; files from 1.5.0/1.5.1 used the old
+  headers Dew*Flag, Dew*AutoValue (= Enabled) and Dew*ManualPct (= OutputPct).
 
 Settings and logs
   %LOCALAPPDATA%\GeminiHubAscom  (the same place as the ASCOM driver, so the COM port, units and heater settings
