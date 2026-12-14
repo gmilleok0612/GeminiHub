@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Gemini Hub Control - 帮助</title>
+<style>
+body{font-family:"Microsoft YaHei UI","Microsoft YaHei",Segoe UI,Arial,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#222;line-height:1.6}
+h1{margin-bottom:0}h2{margin-top:34px;border-bottom:2px solid #ccd;padding-bottom:4px}h3{margin-bottom:4px}
+code,kbd{background:#eef;padding:1px 5px;border-radius:3px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px;text-align:left;vertical-align:top}
+.tip{background:#f4f8ee;border-left:4px solid #7a5;padding:6px 12px;margin:10px 0}
+nav a{margin-right:12px}
+</style></head><body>
+<h1>Gemini Hub Control</h1>
+<p>Gemini AstroPower &amp; Data Hubs Advanced 3 的仪表盘与 ASCOM 驱动帮助。</p>
+<nav><a href="#start">开始使用</a><a href="#header">顶部按钮</a><a href="#gauges">仪表</a><a href="#outputs">输出</a><a href="#heaters">防露加热带</a><a href="#env">环境与曲线图</a><a href="#settings">设置</a><a href="#dewsmart">DewSmart</a><a href="#sim">模拟器</a><a href="#nina">NINA 与托盘</a><a href="#logs">日志</a><a href="#trouble">故障排除</a></nav>
+
+<h2 id="start">开始使用</h2>
+<ol>
+<li>从桌面图标启动 <b>Gemini Hub Control</b>。首次启动会打开设置：选择集线器的 COM 端口（或点击<b>查找集线器</b>）。</li>
+<li>在 NINA 的 ASCOM 选择器中选择 <b>Gemini Power &amp; Data Hubs Advanced 3 (Switch)</b> 和 <b>(Conditions)</b>。</li>
+</ol>
+<p>仪表盘与 ASCOM 驱动是同一个程序。同一时间只有一个程序占用 COM 端口，所以仪表盘与 NINA 可以一起工作。还没有集线器？把 COM 端口选为 <b>Simulator</b>（见<a href="#sim">模拟器</a>）。</p>
+
+<h2 id="header">顶部的按钮</h2>
+<table>
+<tr><th>按钮</th><th>作用</th></tr>
+<tr><td><b>?</b></td><td>打开本帮助文件。</td></tr>
+<tr><td><b>月亮</b></td><td>红色显示模式：全部内容以暗红色显示，保护夜视能力。开启时带红色轮廓。会被记住。</td></tr>
+<tr><td><b>图钉</b></td><td>让窗口保持在其他窗口之上。再次点击取消。</td></tr>
+<tr><td><b>&deg;C / &deg;F</b></td><td>在摄氏和华氏之间切换所有温度（也可在设置中选择）。</td></tr>
+<tr><td><b>菜单（三条横线）</b></td><td>设置、COM 端口选择、连接 / 断开、帮助、打开日志文件夹、退出。（仅独立程序窗口有。）</td></tr>
+</table>
+<p>标题下方的<b>状态行</b>显示连接状态和提示信息（琥珀色），例如 DEW RISK BOOST 或无传感器。把鼠标移到上面可查看完整文字。把鼠标移到任何按钮或仪表上会显示简短说明。</p>
+
+<h2 id="gauges">仪表</h2>
+<ul>
+<li><b>输入电压</b> - 集线器处的供电电压。</li>
+<li><b>12V 负载</b> - 所有 12V 输出消耗的电流。</li>
+<li><b>露点余量</b> - 镜头比露点高多少。<b>安全</b>表示余量充足，<b>注意</b>表示正在接近，<b>结露风险</b>（闪烁）表示镜头与露点的差值小于你设定的警告余量。</li>
+<li><b>镜头温度</b> - 来自镜头探头。</li>
+</ul>
+
+<h2 id="outputs">输出（USB 和 DC）</h2>
+<ul>
+<li>集线器有 USB 输出 <b>A-F</b> 和 DC 输出 <b>DC1-DC5</b>。<b>双击</b>输出可开关。</li>
+<li>DC 输出会先请你确认，因为误关相机或赤道仪可能造成损失。</li>
+<li><b>DC1</b> 始终开启，不能关闭。</li>
+<li><b>右键点击</b>输出可<b>重命名</b>、恢复默认名称，或<b>锁定</b>（锁定的输出会忽略误点击）。名称也会显示在 NINA 中。也可以在 设置 &rarr; 开关名称 中修改。</li>
+</ul>
+
+<h2 id="heaters">防露加热带</h2>
+<p>有两路防露加热带输出（DEW6 和 DEW7）。每路都有一个模式标签：</p>
+<table>
+<tr><td><b>自动</b></td><td>加热带自行控制。由谁负责取决于设置中的“自动”页：集线器自带的固件阶梯，或 DewSmart（见 <a href="#dewsmart">DewSmart</a>）。</td></tr>
+<tr><td><b>手动</b></td><td>由你设置功率：拖动功率条，或在 NINA 中设置。</td></tr>
+<tr><td><b>开关</b></td><td>普通的开 / 关，和其他输出一样。</td></tr>
+</table>
+<ul>
+<li><b>双击</b>标签依次切换 手动 &rarr; 开关 &rarr; 自动 &rarr; ...。<b>右键点击</b>标签打开菜单（直接选择模式、关闭、重命名）。</li>
+<li><b>无传感器</b>：如果镜头或湿度传感器停止报告，加热带可以回退到手动（设置 &rarr; 防露加热带），这样它就不会依据过期数据盲目运行。</li>
+</ul>
+
+<h2 id="env">环境与曲线图</h2>
+<p>“环境”框显示气温、湿度、露点和镜头温度。</p>
+<h3>曲线图</h3>
+<ul>
+<li>勾选“环境”标题上的<b>曲线图</b>即可显示；取消勾选后窗口恢复原来的大小。会被记住。</li>
+<li>它画出气温、露点和镜头温度（左轴），以及湿度和两路加热带功率（%，右轴 0-100）。每 30 秒添加一个点，保留 12 小时。历史记录从窗口打开时开始。</li>
+<li><b>点击图上方的标签</b>可隐藏或显示对应曲线（隐藏的曲线其标签会变暗）。会被记住。</li>
+<li><b>清除</b>会清空曲线图并重新开始。</li>
+<li>曲线图下方的 <b>&minus; / +</b> 可显示更短或更长的时间（10 分钟到 12 小时；默认 1 小时）。</li>
+</ul>
+
+<h2 id="settings">设置</h2>
+<p>从菜单（或托盘图标）打开。各页：</p>
+<h3>连接</h3>
+<ul>
+<li><b>COM 端口</b>、<b>刷新</b>、<b>查找集线器</b>（自动搜索集线器）。选择 <b>Simulator</b> 使用内置的模拟集线器。</li>
+<li>端口变化时自动搜索集线器。</li>
+<li><b>Trace</b> - 把详细（DEBUG）行写入日志，包括每次 DewSmart 评估。取消勾选可让日志更小。</li>
+<li><b>数据日志 (CSV)</b> - 每隔 N 秒把读数写入表格文件。</li>
+<li><b>显示实时状态窗口</b> -（驱动）NINA 连接时显示仪表盘。<b>关闭时隐藏 / 在托盘中继续运行</b>。</li>
+<li><b>温度单位</b> &deg;C 或 &deg;F。</li>
+</ul>
+<h3>防露加热带</h3>
+<ul>
+<li>每路加热带：<b>自动</b>或<b>手动</b>，以及手动功率。</li>
+<li><b>警告余量</b> - 镜头与露点的差值小于此值时即为“结露风险”（闪烁；DewSmart 下加热带升到满功率）。默认 1 &deg;F。</li>
+<li>传感器缺失 N 秒后<b>回退到手动</b>（可选择指定功率 %）。</li>
+<li><b>集线器复位后恢复输出</b> - 集线器重启时，把你的开关和加热带设置恢复回去。</li>
+<li><b>结露风险报警声</b> - 处于结露风险时发出蜂鸣。</li>
+</ul>
+<h3>自动</h3>
+<p>为每路加热带选择“自动”由谁运行：</p>
+<ul>
+<li><b>集线器固件自动</b> - 集线器内置的阶梯；DewSmart 不做任何事。</li>
+<li><b>集线器固件自动，DewSmart 仅监视</b> - 由集线器加热；DewSmart 只计算并记录它<i>会</i>怎么做（用于对比）。</li>
+<li><b>DewSmart</b> - 由本程序控制加热带（详见下文）。</li>
+</ul>
+<p>每路加热带的其他设置：让镜头至少高于露点 N（即<b>目标</b>；2-8 &deg;F，低于 3 &deg;F 落在传感器误差之内），让镜头至少高于气温 N，<b>最大功率</b>，高于环境温度的上限以及绝对上限。<b>配置</b>保存 DewSmart 为某套望远镜 / 加热带学到的内容：<b>保存</b>、<b>另存为</b>、<b>删除</b>、<b>导入</b>（来自 <code>.dewprofile</code> 文件）以及<b>冻结学习</b>（让该配置不再变化）。</p>
+<h3>模拟</h3>
+<p>见<a href="#sim">模拟器</a>。</p>
+<h3>开关名称</h3>
+<p>重命名任意输出或加热带；名称会显示在仪表盘和 NINA 中。</p>
+
+<h2 id="dewsmart">DewSmart（本程序的加热带控制器）</h2>
+<p>集线器自带的自动模式要等镜头已经接近露点时才分级加大功率，并且只有当镜头达到或低于露点时才到 100 %。DewSmart 则通过平稳、连续的修正（PID 控制器）让镜头始终比露点高出你选定的距离。</p>
+<ul>
+<li><b>谨慎启动</b>：最初 20 分钟限制功率，同时学习你的加热带特性。</li>
+<li><b>学到的功率</b>：它会记住维持目标所需的功率。新学到的数值只是一个<i>建议</i>。退出时会询问：<b>取消</b>（不退出）、<b>另存为</b>（新的命名配置 / 文件）、<b>保存</b>（更新配置）或<b>不保存退出</b>。如果程序为 NINA 隐藏运行，则在下次从窗口退出时询问。</li>
+<li><b>结露风险加热</b>：如果镜头与露点的差值小于警告余量，加热带直接升到最大功率（状态行显示 DEW RISK BOOST），余量恢复后回到正常控制。</li>
+<li>把加热带切换为手动或开关会关闭该路的 DewSmart；切回自动后它会无功率跳变地继续工作。</li>
+</ul>
+<div class="tip">提示：探头装在镜筒上，而露水凝结在前玻璃上，前玻璃可能更冷。目标设为比露点高 4-5 &deg;F 可为此留出安全余量。</div>
+
+<h2 id="sim">模拟器（不需要集线器）</h2>
+<p>把 COM 端口选为 <b>Simulator</b>。程序会模拟一个夜晚：气温下降，湿度升高，镜头温度低于气温，加热带工作时镜头升温。NINA 和仪表盘把它当作真实集线器。设置 &rarr; 模拟 用于设定这个夜晚：</p>
+<ul>
+<li>起始气温、下降速度和下限、湿度；</li>
+<li>镜头比气温低多少、加热带最多能使镜头升温多少、滞后和纯延迟；</li>
+<li><b>前玻璃比镜头探头更冷</b> - 仅用于评估防护效果（统计玻璃低于露点的分钟数）；</li>
+<li><b>速度</b> 1 倍、10 倍或 60 倍。60 倍为上限：更快的运行会使控制器测试失真；</li>
+<li>用于<b>断开</b>湿度或镜头传感器、测试“无传感器”回退的勾选框。</li>
+</ul>
+<p>要比较集线器自动与 DewSmart，请用同一个夜晚运行两次（加热带先设为“集线器固件自动，DewSmart 仅监视”，再设为“DewSmart”），并比较日志中的 “glass below dew” 分钟数。在模拟器中，集线器的自动模式始终是原厂固件阶梯。</p>
+
+<h2 id="nina">NINA 与托盘</h2>
+<ul>
+<li>NINA 连接时会启动本程序。它驻留在通知区域（托盘）；右键点击托盘图标可选择显示状态窗口、设置、温度单位、退出。</li>
+<li>NINA 已连接时关闭窗口只会将其隐藏。要真正退出，请使用托盘菜单中的<b>退出</b>。</li>
+<li>如果 NINA 断开连接且你从未自己打开过窗口，程序会退出并释放 COM 端口。</li>
+</ul>
+
+<h2 id="logs">日志</h2>
+<p>设置和日志位于 <code>%LOCALAPPDATA%\GeminiHubAscomCN</code>。每次启动程序都会写一个新的日志文件（<code>logs\driver-日期-时间.log</code>）；超过 30 天的文件会被删除。菜单 &rarr; <b>打开日志文件夹</b>可打开它。要减少日志，请在 设置 &rarr; 连接 中取消勾选 <b>Trace</b> 和<b>数据日志 (CSV)</b>。</p>
+
+<h2 id="trouble">故障排除</h2>
+<ul>
+<li><b>未连接</b>：在设置中检查 COM 端口；试试<b>查找集线器</b>。同一时间只有一个程序能使用该端口。</li>
+<li><b>无传感器</b>：镜头或湿度传感器没有报告；检查线缆。加热带可能已回退到手动。</li>
+<li><b>找不到帮助文件</b>：重新运行安装程序。</li>
+</ul>
+</body></html>

@@ -691,8 +691,8 @@ namespace ASCOM.GeminiHubAdv3
         {
             try
             {
-                string f = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "GeminiHub-Help.html");
-                if (!System.IO.File.Exists(f)) { MessageBox.Show(this, L.T("The help file was not found:\n" + f + "\n\nRe-run the installer to restore it.", "找不到帮助文件：\n" + f), "Gemini Hub", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+                string f = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, (Edition.Chinese ? "GeminiHub-Help-CN.html" : "GeminiHub-Help.html"));
+                if (!System.IO.File.Exists(f)) { MessageBox.Show(this, L.T("The help file was not found:\n" + f + "\n\nRe-run the installer to restore it.", "找不到帮助文件：\n" + f + "\n\n请重新运行安装程序。"), "Gemini Hub", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(f) { UseShellExecute = true });
             }
             catch { }
