@@ -16,7 +16,6 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <DebugType>none</DebugType>
     <ApplicationIcon>../GeminiHub.App/app.ico</ApplicationIcon>
-    <!-- Chinese (Simplified) edition: the same sources as the English app, built with the ZH symbol. -->
     <DefineConstants>$(DefineConstants);ZH</DefineConstants>
     <ApplicationManifest>../GeminiHub.App/app.manifest</ApplicationManifest>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
@@ -30,8 +29,8 @@
     <Reference Include="System.Drawing" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../GeminiHub.App/Program.cs" />
-    <Compile Include="../GeminiHub.App/ComServer.cs" />
+    <Compile Include="../GeminiHub.App/Program.cs" LinkBase="App" />
+    <Compile Include="../GeminiHub.App/ComServer.cs" LinkBase="App" />
     <Compile Include="../GeminiHub.Driver/ComLifetime.cs" LinkBase="Shared" />
     <Compile Include="../GeminiHub.Driver/HubComBase.cs" LinkBase="Shared" />
     <Compile Include="../GeminiHub.Driver/SwitchDriver.cs" LinkBase="Shared" />
